@@ -1,0 +1,129 @@
+/* Shared Requests Table Styles */
+.requests-table {
+  width: 100%;
+}
+
+.requests-table-header,
+.requests-table-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.5fr;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-md) var(--spacing-lg);
+  align-items: center;
+}
+
+.requests-table-header {
+  border-bottom: 1px solid var(--border-color);
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+  padding-bottom: var(--spacing-sm);
+}
+
+.requests-table-body {
+  background: var(--bg-card);
+}
+
+.requests-table-row {
+  border-bottom: 1px solid var(--border-light);
+  transition: all 0.15s ease;
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+}
+
+.requests-table-row:hover {
+  background: var(--bg-main);
+}
+
+.requests-table-row:last-child {
+  border-bottom: none;
+}
+
+.requests-col-dataset,
+.requests-col-date,
+.requests-col-price {
+  font-weight: 500;
+}
+
+.requests-col-date {
+  color: var(--text-secondary);
+}
+
+.requests-col-status {
+  display: flex;
+  align-items: center;
+}
+
+.requests-status-with-badge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.requests-transfer-now-button {
+  background: var(--primary-color);
+  color: var(--text-on-primary);
+  border: none;
+  border-radius: var(--radius-full);
+  padding: var(--spacing-xs) var(--spacing-lg);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.requests-transfer-now-button:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.requests-transfer-now-button:active {
+  transform: translateY(0);
+}
+
+.requests-status-badge {
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.requests-status-pending {
+  background: rgba(91, 79, 229, 0.1);
+  color: var(--primary-color);
+}
+
+.requests-status-ready {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--color-success);
+}
+
+.requests-status-completed {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--color-success);
+}
+
+.requests-status-rejected,
+.requests-status-denied {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-error);
+}
+
+.requests-status-expired {
+  background: rgba(156, 163, 175, 0.1);
+  color: var(--text-tertiary);
+}
+
+.requests-status-cancelled {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-error);
+}
+
+.requests-no-data {
+  padding: var(--spacing-2xl);
+  text-align: center;
+  color: var(--text-secondary);
+}

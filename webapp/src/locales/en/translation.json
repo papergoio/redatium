@@ -1,0 +1,149 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "browseUsers": "Browse Datasets",
+    "requests": "Requests",
+    "logout": "Logout"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "searchPlaceholder": "Search App or Data Type",
+    "requestData": "Request Data",
+    "healthData": "Health Data",
+    "loanPayments": "Loan Payments",
+    "cardTransactions": "Card Transactions",
+    "pending": "Pending",
+    "recentActivity": "Recent Activity",
+    "user": "User",
+    "price": "Price",
+    "dataType": "Data Type",
+    "status": "Status",
+    "completed": "Completed",
+    "loading": "Loading datasets...",
+    "noDatasets": "No datasets found. Create your first dataset to get started!",
+    "noTransactions": "No recent transactions",
+    "unknownType": "Unknown Type",
+    "allTypes": "All Types"
+  },
+  "browse": {
+    "title": "Browse Datasets",
+    "requestData": "Request Data",
+    "user": "User",
+    "dataType": "Data Type",
+    "subset": "Subset",
+    "ratings": "Ratings",
+    "price": "Price",
+    "loading": "Loading users...",
+    "noDatasets": "No datasets found",
+    "notAvailable": "N/A"
+  },
+  "topBar": {
+    "searchPlaceholder": "Search App or Data Type",
+    "requestData": "Request Data",
+    "notifications": "Notifications"
+  },
+  "filters": {
+    "allType": "All Type",
+    "period": "Period",
+    "ratings": "Ratings",
+    "types": {
+      "bank": "Bank Transactions",
+      "health": "Health Data",
+      "location": "Location Data",
+      "card": "Card Transactions"
+    },
+    "periods": {
+      "today": "Today",
+      "week": "This Week",
+      "month": "This Month",
+      "year": "This Year"
+    },
+    "ratingOptions": {
+      "5stars": "5 Stars",
+      "4plus": "4+ Stars",
+      "3plus": "3+ Stars",
+      "2plus": "2+ Stars"
+    }
+  },
+  "wallet": {
+    "connect": {
+      "title": "Connect your crypto wallet",
+      "subtitle": "Get started by connecting your wallet",
+      "heroTitle": "Your Data\nYour Power",
+      "connectButton": "Connect Wallet",
+      "metamask": "Metamask",
+      "termsPrefix": "By connecting your wallet, you're agree to our",
+      "termsLink": "Terms of Service",
+      "termsAnd": "and our",
+      "privacyLink": "Privacy Policy"
+    },
+    "loading": {
+      "title": "You're being reconnected.",
+      "heroTitle": "Your Data\nYour Power"
+    },
+    "success": {
+      "title": "Wallet connected successfully!",
+      "subtitle": "Access your dashboard to get started.",
+      "heroTitle": "Your Data\nYour Power",
+      "goToDashboard": "Go to Dashboard"
+    },
+    "error": {
+      "connectionFailed": "Failed to connect wallet",
+      "noAccounts": "No accounts found. Please make sure MetaMask is installed and unlocked.",
+      "userRejected": "Connection rejected by user",
+      "sdkNotInitialized": "MetaMask SDK not initialized"
+    }
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success"
+  },
+  "blockchainNotice": {
+    "message": "All requests need some time to process in the blockchain. Please wait at least 10 minutes before retrying any operation."
+  },
+  "lobby": {
+    "title": "{{dataType}} Lobby",
+    "transferAll": "Transfer All",
+    "transferNow": "Transfer Now",
+    "ready": "Ready",
+    "pending": "Pending",
+    "free": "Free",
+    "actions": "Actions"
+  },
+  "requests": {
+    "title": "Requests",
+    "loading": "Loading requests...",
+    "noRequests": "No requests found",
+    "expiresIn": "Expires in {{time}}",
+    "tabs": {
+      "all": "All Requests",
+      "accepted": "Accepted",
+      "completed": "Completed",
+      "expired": "Expired"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Accepted",
+      "completed": "Completed",
+      "rejected": "Rejected",
+      "denied": "Denied",
+      "expired": "Expired",
+      "ready": "Ready"
+    }
+  },
+  "requestData": {
+    "title": "Request Data",
+    "description": "Users must accept your request before the data is shared. Once accepted, you'll need to confirm the transfer to complete it.",
+    "purposePlaceholder": "Enter reason for request (optional)",
+    "autoAccept": "Auto-accept final transfer up to 10% above current price",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "andMore": "and {{count}} more dataset{{plural}}",
+    "perUser": "user",
+    "noSelection": "Please select at least one dataset to request",
+    "success": "Successfully requested {{count}} dataset{{plural}}",
+    "partialSuccess": "Requested {{successful}} dataset{{plural}}, {{failed}} failed",
+    "error": "Failed to create data requests"
+  }
+}

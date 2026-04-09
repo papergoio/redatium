@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebTorrent Downloader</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 { color: #333; margin-bottom: 10px; font-size: 24px; }
+        .subtitle { color: #666; margin-bottom: 25px; font-size: 14px; }
+        label { display: block; margin-bottom: 8px; color: #555; font-weight: 500; }
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            font-family: monospace;
+            min-height: 80px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        button.download { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        #results { margin-top: 25px; display: none; }
+        #results.show { display: block; }
+        .progress-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .progress-bar {
+            background: #e0e0e0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        .progress-fill {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .stat-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+        }
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .file-display {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+        .file-content {
+            background: #1e293b;
+            color: #94a3b8;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .log {
+            margin-top: 15px;
+            padding: 15px;
+            background: #1e293b;
+            border-radius: 6px;
+            color: #94a3b8;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+        .log-entry { margin-bottom: 5px; }
+        .log-entry.success { color: #10b981; }
+        .log-entry.error { color: #ef4444; }
+        .log-entry.info { color: #3b82f6; }
+        .log-entry.warning { color: #f59e0b; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📡 WebTorrent Downloader</h1>
+    <p class="subtitle">Pure JavaScript WebRTC BitTorrent implementation</p>
+
+    <div>
+        <label for="magnetUri">Magnet URI:</label>
+        <textarea id="magnetUri">magnet:?xt=urn:btih:a5eb6b7b884405d2378b5b5bb3f985831c18da36&dn=test.txt&tr=wss%3A%2F%2Ftracker.openwebtorrent.com</textarea>
+
+        <button id="checkBtn" onclick="checkPeers()">Check for Peers</button>
+        <button id="downloadBtn" class="download" onclick="startDownload()">Download File</button>
+    </div>
+
+    <div id="results">
+        <div class="progress-section" id="progressSection" style="display: none;">
+            <h3 style="margin: 0 0 15px 0; color: #333;">Download Progress</h3>
+            <div id="statusText" style="color: #666; margin-bottom: 10px;">Connecting...</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Peers</div>
+                    <div class="stat-value" id="peerCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Downloaded</div>
+                    <div class="stat-value" id="downloaded">0 B</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Size</div>
+                    <div class="stat-value" id="totalSize">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="file-display" id="fileDisplay" style="display: none;">
+            <h3 style="margin: 0 0 10px 0; color: #333;">Downloaded File</h3>
+            <div style="margin-bottom: 10px; color: #666;">
+                <strong>Filename:</strong> <span id="fileName">-</span>
+            </div>
+            <div class="file-content" id="fileContent"></div>
+            <button onclick="saveFile()" style="margin-top: 10px; width: auto; padding: 10px 20px;">💾 Save to Device</button>
+        </div>
+
+        <div class="log" id="log"></div>
+    </div>
+</div>
+
+<script>
+    let ws = null;
+    let peerConnections = new Map();
+    let connectedPeers = new Set();
+    let processedOffers = new Set(); // Track offers we've already responded to
+    let infoHash = null;
+    let peerId = null;
+    let fileName = 'download';
+    let pieces = new Map();
+    let requestedPieces = new Set();
+    let receivedPieces = new Set();
+    let maxPieceIndex = 0;
+    let downloadedData = null;
+    let messageBuffer = new Uint8Array(0);
+    let isDownloadComplete = false;
+    let activeChannel = null;
+
+    function log(message, type = 'info') {
+        const timestamp = new Date().toLocaleTimeString();
+        const logDiv = document.getElementById('log');
+        const entry = document.createElement('div');
+        entry.className = `log-entry ${type}`;
+        entry.textContent = `[${timestamp}] ${message}`;
+        logDiv.appendChild(entry);
+        logDiv.scrollTop = logDiv.scrollHeight;
+        console.log(`[${type.toUpperCase()}] ${message}`);
+    }
+
+    function showResults() {
+        document.getElementById('results').classList.add('show');
+    }
+
+    function parseMagnetUri(magnetUri) {
+        const infoHashMatch = magnetUri.match(/xt=urn:btih:([a-f0-9]{40})/i);
+        if (!infoHashMatch) throw new Error('Invalid magnet URI');
+
+        const trackerMatch = magnetUri.match(/tr=([^&]+)/);
+        if (!trackerMatch) throw new Error('No tracker found');
+
+        const nameMatch = magnetUri.match(/dn=([^&]+)/);
+        if (nameMatch) fileName = decodeURIComponent(nameMatch[1]);
+
+        return {
+            infoHash: infoHashMatch[1].toLowerCase(),
+            tracker: decodeURIComponent(trackerMatch[1])
+        };
+    }
+
+    function generatePeerId() {
+        const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        let id = '-VJ0001-';
+        for (let i = 0; i < 12; i++) {
+            id += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return id;
+    }
+
+    function hexToBytes(hex) {
+        const bytes = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < hex.length; i += 2) {
+            bytes[i / 2] = parseInt(hex.substr(i, 2), 16);
+        }
+        return bytes;
+    }
+
+    function formatBytes(bytes) {
+        if (bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+
+    function requestNextPieces(channel) {
+        const maxConcurrent = 5;
+        let requested = 0;
+
+        for (let i = 0; i <= maxPieceIndex && requested < maxConcurrent; i++) {
+            if (!requestedPieces.has(i) && !receivedPieces.has(i)) {
+                sendPieceRequest(channel, i);
+                requestedPieces.add(i);
+                requested++;
+            }
+        }
+
+        if (requested === 0 && receivedPieces.size > 0) {
+            assembleFinalFile();
+        }
+    }
+
+    function sendPieceRequest(channel, pieceIndex) {
+        const request = new Uint8Array(17);
+        request[0] = 0; request[1] = 0; request[2] = 0; request[3] = 13;
+        request[4] = 6;
+        request[5] = (pieceIndex >> 24) & 0xFF;
+        request[6] = (pieceIndex >> 16) & 0xFF;
+        request[7] = (pieceIndex >> 8) & 0xFF;
+        request[8] = pieceIndex & 0xFF;
+        request[9] = 0; request[10] = 0; request[11] = 0; request[12] = 0;
+        request[13] = 0; request[14] = 0; request[15] = 0x40; request[16] = 0;
+
+        channel.send(request.buffer);
+        log(`📤 Requested piece ${pieceIndex}`, 'info');
+    }
+
+    function assembleFinalFile() {
+        if (isDownloadComplete) return;
+
+        log('🔧 Assembling file...', 'info');
+
+        const sortedPieces = [];
+        for (let i = 0; i <= maxPieceIndex; i++) {
+            if (pieces.has(i)) {
+                sortedPieces.push(pieces.get(i));
+            } else {
+                log(`⚠️ Missing piece ${i}`, 'warning');
+            }
+        }
+
+        if (sortedPieces.length === maxPieceIndex + 1) {
+            const totalLength = sortedPieces.reduce((sum, p) => sum + p.length, 0);
+            downloadedData = new Uint8Array(totalLength);
+
+            let offset = 0;
+            for (const piece of sortedPieces) {
+                downloadedData.set(piece, offset);
+                offset += piece.length;
+            }
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('progressFill').textContent = '100%';
+            document.getElementById('downloaded').textContent = formatBytes(totalLength);
+            document.getElementById('totalSize').textContent = formatBytes(totalLength);
+            document.getElementById('statusText').textContent = '✅ Complete!';
+
+            log(`✅ Downloaded ${formatBytes(totalLength)} (${maxPieceIndex + 1} pieces)`, 'success');
+
+            isDownloadComplete = true;
+            displayFile();
+
+            if (ws) ws.close();
+
+            document.getElementById('downloadBtn').disabled = false;
+            document.getElementById('downloadBtn').textContent = 'Download Another File';
+        }
+    }
+
+    function handlePeerMessage(channel, data) {
+        const newBytes = new Uint8Array(data);
+        const combined = new Uint8Array(messageBuffer.length + newBytes.length);
+        combined.set(messageBuffer);
+        combined.set(newBytes, messageBuffer.length);
+        messageBuffer = combined;
+
+        while (messageBuffer.length > 0) {
+            if (messageBuffer[0] === 19 && messageBuffer.length >= 68) {
+                const handshake = messageBuffer.slice(0, 68);
+                messageBuffer = messageBuffer.slice(68);
+
+                log(`✅ Handshake received`, 'success');
+
+                const interested = new Uint8Array([0, 0, 0, 1, 2]);
+                channel.send(interested.buffer);
+                log('📤 Sent INTERESTED', 'info');
+
+                activeChannel = channel;
+                continue;
+            }
+
+            if (messageBuffer.length < 4) break;
+
+            const length = (messageBuffer[0] << 24) | (messageBuffer[1] << 16) |
+                (messageBuffer[2] << 8) | messageBuffer[3];
+
+            if (length === 0) {
+                messageBuffer = messageBuffer.slice(4);
+                continue;
+            }
+
+            const totalLength = 4 + length;
+            if (messageBuffer.length < totalLength) break;
+
+            const message = messageBuffer.slice(0, totalLength);
+            messageBuffer = messageBuffer.slice(totalLength);
+
+            const messageId = message[4];
+
+            if (messageId === 5) {
+                const bitfield = message.slice(5);
+                let pieceCount = 0;
+                for (let i = 0; i < bitfield.length; i++) {
+                    for (let bit = 7; bit >= 0; bit--) {
+                        if (bitfield[i] & (1 << bit)) pieceCount++;
+                    }
+                }
+                maxPieceIndex = pieceCount - 1;
+                log(`📊 Peer has ${pieceCount} pieces`, 'info');
+            }
+
+            if (messageId === 1) {
+                log('✅ UNCHOKED - starting download', 'success');
+                setTimeout(() => {
+                    if (activeChannel) requestNextPieces(activeChannel);
+                }, 100);
+            }
+
+            if (messageId === 7) {
+                const pieceIndex = (message[5] << 24) | (message[6] << 16) | (message[7] << 8) | message[8];
+                const pieceData = message.slice(13);
+
+                log(`📦 Piece ${pieceIndex} (${pieceData.length} bytes)`, 'success');
+
+                pieces.set(pieceIndex, pieceData);
+                receivedPieces.add(pieceIndex);
+
+                const progress = Math.round((receivedPieces.size / (maxPieceIndex + 1)) * 100);
+                document.getElementById('progressFill').style.width = progress + '%';
+                document.getElementById('progressFill').textContent = progress + '%';
+
+                const downloaded = Array.from(pieces.values()).reduce((sum, p) => sum + p.length, 0);
+                document.getElementById('downloaded').textContent = formatBytes(downloaded);
+
+                if (activeChannel && receivedPieces.size < maxPieceIndex + 1) {
+                    requestNextPieces(activeChannel);
+                } else if (receivedPieces.size === maxPieceIndex + 1) {
+                    assembleFinalFile();
+                }
+            }
+        }
+    }
+
+    function setupDataChannel(channel) {
+        channel.binaryType = 'arraybuffer';
+
+        channel.onopen = () => {
+            log('🎉 Data channel open!', 'success');
+            sendHandshake(channel);
+        };
+
+        channel.onmessage = (event) => {
+            handlePeerMessage(channel, event.data);
+        };
+    }
+
+    function sendHandshake(channel) {
+        const pstr = 'BitTorrent protocol';
+        const handshake = new Uint8Array(68);
+        handshake[0] = 19;
+        handshake.set(new TextEncoder().encode(pstr), 1);
+        handshake.set(hexToBytes(infoHash), 28);
+        handshake.set(new TextEncoder().encode(peerId), 48);
+        channel.send(handshake.buffer);
+        log('📤 Sent handshake', 'info');
+    }
+
+    async function handleIncomingOffer(msg) {
+        // Check if download is already complete
+        if (isDownloadComplete) {
+            return;
+        }
+
+        // Create unique key for this offer
+        const offerKey = `${msg.peer_id}-${msg.offer_id}`;
+
+        // Check if we've already processed this exact offer
+        if (processedOffers.has(offerKey)) {
+            return; // Silently ignore duplicate
+        }
+
+        // Check if we're already connected to this peer
+        if (connectedPeers.has(msg.peer_id)) {
+            return; // Already have a working connection
+        }
+
+        // Check if we have too many pending connections
+        if (peerConnections.size >= 3) {
+            log('⚠️ Too many connections, ignoring offer', 'warning');
+            return;
+        }
+
+        if (!msg.offer || !msg.offer.type) return;
+
+        // Mark this offer as processed BEFORE creating connection
+        processedOffers.add(offerKey);
+        log(`Processing offer from ${msg.peer_id.substring(0, 12)}...`, 'info');
+
+        const pc = new RTCPeerConnection({
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                {
+                    urls: 'turn:openrelay.metered.ca:80',
+                    username: 'openrelayproject',
+                    credential: 'openrelayproject'
+                },
+                {
+                    urls: 'turn:openrelay.metered.ca:443',
+                    username: 'openrelayproject',
+                    credential: 'openrelayproject'
+                }
+            ],
+            iceCandidatePoolSize: 10
+        });
+
+        pc.oniceconnectionstatechange = () => {
+            const state = pc.iceConnectionState;
+            if (state === 'connected') {
+                log(`✅ ICE connected to ${msg.peer_id.substring(0, 12)}`, 'success');
+            } else if (state === 'failed') {
+                log(`❌ ICE failed for ${msg.peer_id.substring(0, 12)}`, 'error');
+                processedOffers.delete(offerKey);
+                peerConnections.delete(msg.peer_id);
+            }
+        };
+
+        pc.ondatachannel = (event) => {
+            log(`✅ Data channel opened by ${msg.peer_id.substring(0, 12)}`, 'success');
+            connectedPeers.add(msg.peer_id);
+            setupDataChannel(event.channel);
+        };
+
+        await pc.setRemoteDescription(new RTCSessionDescription(msg.offer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+
+        await new Promise((res) => {
+            if (pc.iceGatheringState === 'complete') res();
+            else pc.onicegatheringstatechange = () => {
+                if (pc.iceGatheringState === 'complete') res();
+            };
+        });
+
+        ws.send(JSON.stringify({
+            action: 'announce',
+            info_hash: infoHash,
+            peer_id: peerId,
+            to_peer_id: msg.peer_id,
+            offer_id: msg.offer_id,
+            answer: pc.localDescription
+        }));
+
+        log(`📤 Answer sent to ${msg.peer_id.substring(0, 12)}`, 'info');
+        peerConnections.set(msg.peer_id, { pc });
+    }
+
+    async function connectToTracker(trackerUrl) {
+        return new Promise((resolve) => {
+            ws = new WebSocket(trackerUrl);
+
+            ws.onopen = async () => {
+                log('✅ Connected to tracker', 'success');
+
+                const pc = new RTCPeerConnection({
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' },
+                        {
+                            urls: 'turn:openrelay.metered.ca:80',
+                            username: 'openrelayproject',
+                            credential: 'openrelayproject'
+                        },
+                        {
+                            urls: 'turn:openrelay.metered.ca:443',
+                            username: 'openrelayproject',
+                            credential: 'openrelayproject'
+                        }
+                    ]
+                });
+
+                pc.oniceconnectionstatechange = () => {
+                    log(`ICE state: ${pc.iceConnectionState}`, 'info');
+                    if (pc.iceConnectionState === 'connected') {
+                        log('✅ ICE connected successfully!', 'success');
+                    } else if (pc.iceConnectionState === 'failed') {
+                        log('❌ ICE connection failed - NAT traversal issue', 'error');
+                    }
+                };
+
+                const dataChannel = pc.createDataChannel('webtorrent');
+                setupDataChannel(dataChannel);
+
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+
+                await new Promise((res) => {
+                    if (pc.iceGatheringState === 'complete') res();
+                    else pc.onicegatheringstatechange = () => {
+                        if (pc.iceGatheringState === 'complete') res();
+                    };
+                });
+
+                log('📤 Sending announce with offer + TURN candidates', 'info');
+
+                ws.send(JSON.stringify({
+                    action: 'announce',
+                    info_hash: infoHash,
+                    peer_id: peerId,
+                    offers: [{ offer: pc.localDescription, offer_id: 'offer-' + Date.now() }],
+                    numwant: 50,
+                    left: 999999,
+                    downloaded: 0,
+                    uploaded: 0
+                }));
+
+                peerConnections.set('seeder', { pc, dataChannel });
+            };
+
+            ws.onmessage = async (event) => {
+                const msg = JSON.parse(event.data);
+
+                if (msg.action === 'announce') {
+                    document.getElementById('peerCount').textContent = (msg.complete || 0) + (msg.incomplete || 0);
+
+                    if (msg.offer) await handleIncomingOffer(msg);
+                    if (msg.answer) {
+                        const conn = peerConnections.get('seeder');
+                        if (conn && conn.pc) {
+                            await conn.pc.setRemoteDescription(new RTCSessionDescription(msg.answer));
+                            log('✅ Answer received', 'success');
+                        }
+                    }
+                }
+            };
+        });
+    }
+
+    async function startDownload() {
+        const btn = document.getElementById('downloadBtn');
+        const magnetUri = document.getElementById('magnetUri').value.trim();
+
+        if (!magnetUri) {
+            alert('Please enter a magnet URI');
+            return;
+        }
+
+        // Reset all state
+        connectedPeers.clear();
+        peerConnections.clear();
+        processedOffers.clear();
+        pieces.clear();
+        requestedPieces.clear();
+        receivedPieces.clear();
+        downloadedData = null;
+        messageBuffer = new Uint8Array(0);
+        isDownloadComplete = false;
+        activeChannel = null;
+        maxPieceIndex = 0;
+
+        btn.disabled = true;
+        btn.textContent = 'Downloading...';
+        showResults();
+
+        document.getElementById('progressSection').style.display = 'block';
+        document.getElementById('fileDisplay').style.display = 'none';
+        document.getElementById('log').innerHTML = '';
+
+        try {
+            log('🚀 Starting download...', 'info');
+            const { infoHash: hash, tracker } = parseMagnetUri(magnetUri);
+            infoHash = hash;
+            peerId = generatePeerId();
+
+            log(`Info Hash: ${infoHash}`, 'info');
+            log(`Peer ID: ${peerId}`, 'info');
+
+            await connectToTracker(tracker);
+        } catch (error) {
+            log(`❌ Error: ${error.message}`, 'error');
+            btn.disabled = false;
+            btn.textContent = 'Download File';
+        }
+    }
+
+    async function checkPeers() {
+        const btn = document.getElementById('checkBtn');
+        const magnetUri = document.getElementById('magnetUri').value.trim();
+
+        if (!magnetUri) {
+            alert('Please enter a magnet URI');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Checking...';
+        showResults();
+        document.getElementById('log').innerHTML = '';
+
+        try {
+            const { infoHash: hash, tracker } = parseMagnetUri(magnetUri);
+            log(`Info Hash: ${hash}`, 'info');
+
+            const testWs = new WebSocket(tracker);
+
+            await new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => {
+                    testWs.close();
+                    reject(new Error('Timeout'));
+                }, 10000);
+
+                testWs.onopen = () => {
+                    clearTimeout(timeout);
+                    log('✅ Connected to tracker', 'success');
+
+                    testWs.send(JSON.stringify({
+                        action: 'announce',
+                        info_hash: hash,
+                        peer_id: generatePeerId(),
+                        numwant: 50,
+                        left: 999999,
+                        downloaded: 0,
+                        uploaded: 0
+                    }));
+                };
+
+                testWs.onmessage = (event) => {
+                    const response = JSON.parse(event.data);
+                    log(`Seeders: ${response.complete || 0}, Leechers: ${response.incomplete || 0}`, 'success');
+                    testWs.close();
+                    resolve();
+                };
+
+                testWs.onerror = () => {
+                    clearTimeout(timeout);
+                    reject(new Error('Connection failed'));
+                };
+            });
+
+        } catch (error) {
+            log(`❌ Error: ${error.message}`, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Check for Peers';
+        }
+    }
+
+    function displayFile() {
+        if (!downloadedData) return;
+
+        document.getElementById('fileDisplay').style.display = 'block';
+        document.getElementById('fileName').textContent = fileName;
+
+        const text = new TextDecoder().decode(downloadedData);
+        document.getElementById('fileContent').textContent = text;
+    }
+
+    function saveFile() {
+        if (!downloadedData) {
+            alert('No file to save');
+            return;
+        }
+
+        const blob = new Blob([downloadedData]);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        log(`💾 File saved: ${fileName}`, 'success');
+    }
+</script>
+</body>
+</html>

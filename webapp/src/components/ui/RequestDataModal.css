@@ -1,0 +1,417 @@
+/* Request Data Modal Overlay */
+.request-data-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(88, 28, 135, 0.85); /* Purple overlay */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+
+/* Modal Container */
+.request-data-modal-container {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 40px;
+  max-width: 520px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  position: relative;
+}
+
+/* Modal Title */
+.request-data-modal-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 16px 0;
+  text-align: center;
+}
+
+/* Description */
+.request-data-modal-description {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0 0 24px 0;
+  text-align: center;
+}
+
+/* Dataset Card */
+.request-data-dataset-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.request-data-dataset-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--primary-color, #7c3aed);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-on-primary);
+  flex-shrink: 0;
+}
+
+.request-data-dataset-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.request-data-dataset-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 4px 0;
+}
+
+.request-data-dataset-price {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0 0 8px 0;
+}
+
+.request-data-additional-count {
+  font-size: 12px;
+  color: var(--primary-color, #7c3aed);
+  font-weight: 500;
+  margin: 0;
+}
+
+/* Dataset Cards - Compact Horizontal Layout */
+.request-data-groups {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+  padding: 4px;
+  cursor: grab;
+  user-select: none;
+}
+
+.request-data-groups::-webkit-scrollbar {
+  display: none;
+}
+
+.request-data-groups {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.request-data-group-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 14px 16px;
+  min-width: 130px;
+  max-width: 150px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: border-color 0.2s ease;
+  pointer-events: none;
+}
+
+.request-data-group-card:hover {
+  border-color: var(--primary-color, #7c3aed);
+}
+
+.request-data-group-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--secondary-background);
+  border-radius: 8px;
+  color: var(--primary-color, #7c3aed);
+  margin-bottom: 8px;
+}
+
+.request-data-group-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.request-data-group-title {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-primary);
+  margin: 0 0 4px 0;
+  line-height: 1.3;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.request-data-group-requests {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin: 0 0 6px 0;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.request-data-group-price {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-color, #7c3aed);
+  margin: 0;
+}
+
+/* Form Group */
+.request-data-form-group {
+  margin-bottom: 20px;
+}
+
+.request-data-purpose-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-primary);
+  background: var(--bg-input);
+  resize: vertical;
+  transition: border-color 0.2s;
+}
+
+.request-data-purpose-textarea:focus {
+  outline: none;
+  border-color: var(--primary-color, #7c3aed);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+}
+
+.request-data-purpose-textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* Toggle Group */
+.request-data-toggle-group {
+  margin-bottom: 24px;
+}
+
+/* Processing Status Section */
+.request-data-processing-status {
+  background: var(--secondary-background);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.processing-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--border-color);
+  border-top-color: var(--primary-color, #7c3aed);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.processing-status-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0;
+  text-align: center;
+}
+
+.blockchain-tx-hash {
+  font-size: 12px;
+  font-family: 'Courier New', monospace;
+  color: var(--text-secondary);
+  background: var(--bg-input);
+  padding: 6px 12px;
+  border-radius: 6px;
+  margin: 0;
+  word-break: break-all;
+}
+
+.request-data-toggle-label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  padding-left: 52px;
+}
+
+.request-data-toggle-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.request-data-toggle-slider {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 24px;
+  background-color: var(--border-color);
+  border-radius: 24px;
+  transition: background-color 0.3s;
+}
+
+.request-data-toggle-slider::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  background-color: var(--bg-card);
+  border-radius: 50%;
+  transition: transform 0.3s;
+}
+
+.request-data-toggle-input:checked + .request-data-toggle-slider {
+  background-color: var(--primary-color, #7c3aed);
+}
+
+.request-data-toggle-input:checked + .request-data-toggle-slider::before {
+  transform: translateX(20px);
+}
+
+.request-data-toggle-text {
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+/* Action Buttons */
+.request-data-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.request-data-confirm-button,
+.request-data-cancel-button {
+  flex: 1;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.request-data-confirm-button {
+  background-color: var(--primary-color, #7c3aed);
+  color: var(--text-on-primary);
+}
+
+.request-data-confirm-button:hover:not(:disabled) {
+  background-color: var(--primary-hover, #6d28d9);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-primary-hover);
+}
+
+.request-data-confirm-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.request-data-confirm-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.request-data-cancel-button {
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.request-data-cancel-button:hover:not(:disabled) {
+  background-color: var(--bg-input-hover);
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+.request-data-cancel-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.request-data-cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+  .request-data-modal-container {
+    padding: 24px;
+    max-width: 95%;
+  }
+
+  .request-data-modal-title {
+    font-size: 24px;
+  }
+
+  .request-data-modal-description {
+    font-size: 13px;
+  }
+
+  .request-data-dataset-card {
+    padding: 16px;
+  }
+
+  .request-data-dataset-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .request-data-dataset-name {
+    font-size: 16px;
+  }
+
+  .request-data-groups {
+    gap: 8px;
+  }
+
+  .request-data-group-card {
+    padding: 12px 14px;
+    min-width: 110px;
+    max-width: 130px;
+  }
+
+  .request-data-actions {
+    flex-direction: column;
+  }
+
+  .request-data-confirm-button,
+  .request-data-cancel-button {
+    width: 100%;
+  }
+}

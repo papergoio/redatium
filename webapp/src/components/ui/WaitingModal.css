@@ -1,0 +1,134 @@
+/* Waiting Modal Overlay */
+.waiting-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(88, 28, 135, 0.85); /* Purple overlay */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+
+/* Modal Container */
+.waiting-modal-container {
+  background: white;
+  border-radius: 16px;
+  padding: 48px 40px;
+  max-width: 480px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  position: relative;
+}
+
+/* Modal Title */
+.waiting-modal-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 32px 0;
+}
+
+/* Loading Animation Container */
+.waiting-animation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  height: 80px;
+  margin-bottom: 32px;
+}
+
+/* Bouncing Squares */
+.waiting-square {
+  width: 32px;
+  height: 32px;
+  background-color: var(--primary-color, #7c3aed);
+  border-radius: 4px;
+  animation: bounce 1.4s ease-in-out infinite;
+}
+
+/* Second square has delayed animation */
+.waiting-square-2 {
+  animation-delay: 0.2s;
+}
+
+/* Bounce Animation */
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-30px);
+    opacity: 0.7;
+  }
+}
+
+/* Modal Message */
+.waiting-modal-message {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #6b7280;
+  margin: 0 0 32px 0;
+  padding: 0 16px;
+}
+
+/* Cancel Button */
+.waiting-cancel-button {
+  background-color: #f3f4f6;
+  color: #374151;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 32px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.waiting-cancel-button:hover {
+  background-color: #e5e7eb;
+  transform: translateY(-1px);
+}
+
+.waiting-cancel-button:active {
+  transform: translateY(0);
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+  .waiting-modal-container {
+    padding: 36px 24px;
+    max-width: 90%;
+  }
+
+  .waiting-modal-title {
+    font-size: 20px;
+    margin-bottom: 24px;
+  }
+
+  .waiting-animation {
+    height: 60px;
+    margin-bottom: 24px;
+  }
+
+  .waiting-square {
+    width: 28px;
+    height: 28px;
+  }
+
+  .waiting-modal-message {
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+
+  .waiting-cancel-button {
+    width: 100%;
+    padding: 12px 24px;
+  }
+}

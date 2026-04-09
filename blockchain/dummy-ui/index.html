@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOLIDUS - MetaMask Integration Testing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            font-size: 1.5em;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .button-secondary {
+            background: #48bb78;
+        }
+
+        .info-box {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .info-box p {
+            margin: 5px 0;
+            color: #4a5568;
+        }
+
+        .info-box strong {
+            color: #2d3748;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.95em;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group input:read-only {
+            background: #f7fafc;
+            color: #718096;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+
+        .status-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid #48bb78;
+        }
+
+        .status-error {
+            background: #fed7d7;
+            color: #742a2a;
+            border-left: 4px solid #f56565;
+        }
+
+        .status-info {
+            background: #bee3f8;
+            color: #2c5282;
+            border-left: 4px solid #4299e1;
+        }
+
+        .status-warning {
+            background: #fefcbf;
+            color: #744210;
+            border-left: 4px solid #ecc94b;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        textarea:read-only {
+            background: #f7fafc;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #48bb78;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .help-text {
+            font-size: 0.85em;
+            color: #718096;
+            margin-top: 5px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔗 SOLIDUS Blockchain Testing</h1>
+            <p>Test MetaMask integration for gasless data transactions</p>
+        </div>
+
+        <!-- Step 1: MetaMask Connection -->
+        <div class="section">
+            <h2><span class="section-icon">🦊</span> Step 1: Connect MetaMask</h2>
+            <p class="help-text" style="margin-bottom: 15px;">
+                Connect your MetaMask wallet to start testing. Make sure you're on Sepolia testnet.
+            </p>
+
+            <button id="connectButton" class="button">
+                Connect MetaMask
+            </button>
+
+            <div id="walletInfo" class="info-box hidden">
+                <p><strong>Connected Wallet:</strong></p>
+                <p id="walletAddress" class="code-block"></p>
+                <p><strong>Network:</strong> <span id="networkName"></span></p>
+                <p><strong>Balance:</strong> <span id="walletBalance"></span> ETH</p>
+            </div>
+        </div>
+
+        <!-- Step 2: Transaction Form -->
+        <div id="transactionSection" class="section hidden">
+            <h2><span class="section-icon">📝</span> Step 2: Create Meta-Transaction</h2>
+            <p class="help-text" style="margin-bottom: 20px;">
+                Fill in the transaction details. Transaction ID is auto-generated.
+                For testing, you can use any valid Ethereum address for the seller.
+            </p>
+
+            <form id="transactionForm">
+                <div class="form-group">
+                    <label for="transactionId">Transaction ID:</label>
+                    <input type="text" id="transactionId" readonly>
+                    <div class="help-text">Auto-generated UUID for this transaction</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="datasetHash">Dataset Hash:</label>
+                    <input type="text" id="datasetHash" placeholder="0x1234567890abcdef..." maxlength="66">
+                    <div class="help-text">32-byte hash starting with 0x (e.g., 0x followed by 64 hex characters)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="sellerAddress">Seller Address:</label>
+                    <input type="text" id="sellerAddress" placeholder="0x..." maxlength="42">
+                    <div class="help-text">Ethereum address of the data seller (0x followed by 40 hex characters)</div>
+                </div>
+
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="amount">Amount (ETH):</label>
+                        <input type="number" id="amount" step="0.01" value="1.5" min="0.01">
+                        <div class="help-text">Price for the dataset</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nonce">Nonce:</label>
+                        <input type="number" id="nonce" value="0" readonly>
+                        <div class="help-text">Auto-fetched from blockchain</div>
+                    </div>
+                </div>
+
+                <button type="button" id="signButton" class="button">
+                    🔐 Sign Message
+                </button>
+            </form>
+        </div>
+
+        <!-- Step 3: Signature Result -->
+        <div id="signatureSection" class="section hidden">
+            <h2><span class="section-icon">✅</span> Step 3: Signature Result</h2>
+
+            <div class="status status-success">
+                <strong>✅ Message signed successfully!</strong>
+                <p style="margin-top: 10px;">In production, this signature would be sent to your backend API endpoint:
+                <code>POST /transaction/meta-submit</code></p>
+            </div>
+
+            <div class="form-group">
+                <label for="signatureOutput">Signature:</label>
+                <textarea id="signatureOutput" readonly rows="3"></textarea>
+                <div class="help-text">This signature proves the buyer authorized this transaction</div>
+            </div>
+
+            <div class="form-group">
+                <label for="messageHashOutput">Message Hash:</label>
+                <textarea id="messageHashOutput" readonly rows="2"></textarea>
+                <div class="help-text">The hash that was signed</div>
+            </div>
+
+            <button type="button" id="resetButton" class="button button-secondary">
+                🔄 Create Another Transaction
+            </button>
+        </div>
+
+        <!-- Status Messages -->
+        <div id="statusMessages"></div>
+
+        <!-- Instructions -->
+        <div class="section">
+            <h2><span class="section-icon">📚</span> Testing Instructions</h2>
+            <ol style="line-height: 1.8; color: #4a5568;">
+                <li><strong>Install MetaMask:</strong> If you haven't already, install the MetaMask browser extension</li>
+                <li><strong>Switch to Sepolia:</strong> Make sure MetaMask is connected to Sepolia testnet</li>
+                <li><strong>Get Testnet ETH:</strong> Get free Sepolia ETH from <a href="https://sepoliafaucet.com" target="_blank" style="color: #667eea;">sepoliafaucet.com</a></li>
+                <li><strong>Click "Connect MetaMask":</strong> Approve the connection request in MetaMask popup</li>
+                <li><strong>Fill the form:</strong> Enter a dataset hash (any 32-byte hex value) and seller address</li>
+                <li><strong>Click "Sign Message":</strong> This is FREE - no gas cost! MetaMask will ask you to sign</li>
+                <li><strong>View signature:</strong> The signature will be displayed - this would be sent to the backend</li>
+            </ol>
+        </div>
+
+        <!-- Debug Section -->
+        <div class="section">
+            <h2><span class="section-icon">🐛</span> Debug Information</h2>
+            <div id="debugInfo" class="code-block">
+                Waiting for MetaMask connection...
+            </div>
+        </div>
+    </div>
+
+    <!-- Include ethers.js from CDN -->
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js"></script>
+
+    <script>
+        // =============================================================
+        // GLOBAL VARIABLES
+        // =============================================================
+        let provider = null;
+        let signer = null;
+        let currentAccount = null;
+        let currentChainId = null;
+
+        // =============================================================
+        // UTILITY FUNCTIONS
+        // =============================================================
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('statusMessages');
+            const statusClass = `status-${type}`;
+            statusDiv.innerHTML = `<div class="status ${statusClass}">${message}</div>`;
+
+            // Auto-hide after 5 seconds for non-error messages
+            if (type !== 'error') {
+                setTimeout(() => {
+                    statusDiv.innerHTML = '';
+                }, 5000);
+            }
+        }
+
+        function updateDebugInfo(info) {
+            const debugDiv = document.getElementById('debugInfo');
+            debugDiv.innerHTML = `<pre>${JSON.stringify(info, null, 2)}</pre>`;
+        }
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function generateDatasetHash() {
+            // Generate random 32-byte hash for testing
+            const randomBytes = ethers.utils.randomBytes(32);
+            return ethers.utils.hexlify(randomBytes);
+        }
+
+        // =============================================================
+        // METAMASK CONNECTION
+        // =============================================================
+
+        async function connectMetaMask() {
+            try {
+                // Check if MetaMask is installed
+                if (typeof window.ethereum === 'undefined') {
+                    showStatus('❌ MetaMask is not installed! Please install MetaMask extension from metamask.io', 'error');
+                    return;
+                }
+
+                showStatus('🔄 Requesting account access...', 'info');
+
+                // Request account access
+                const accounts = await window.ethereum.request({
+                    method: 'eth_requestAccounts'
+                });
+
+                // Get provider and signer
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                signer = provider.getSigner();
+                currentAccount = accounts[0];
+
+                // Get network info
+                const network = await provider.getNetwork();
+                currentChainId = network.chainId;
+
+                // Get balance
+                const balance = await provider.getBalance(currentAccount);
+                const balanceInEth = ethers.utils.formatEther(balance);
+
+                // Display wallet info
+                document.getElementById('walletAddress').textContent = currentAccount;
+                document.getElementById('networkName').textContent =
+                    currentChainId === 11155111 ? 'Sepolia Testnet ✅' :
+                    `${network.name} (Chain ID: ${currentChainId}) ⚠️`;
+                document.getElementById('walletBalance').textContent =
+                    parseFloat(balanceInEth).toFixed(4);
+
+                // Show wallet info
+                document.getElementById('walletInfo').classList.remove('hidden');
+                document.getElementById('transactionSection').classList.remove('hidden');
+
+                // Generate transaction ID
+                document.getElementById('transactionId').value = generateUUID();
+
+                // Fill example values
+                if (!document.getElementById('datasetHash').value) {
+                    document.getElementById('datasetHash').value = generateDatasetHash();
+                }
+
+                // Update debug info
+                updateDebugInfo({
+                    account: currentAccount,
+                    network: network.name,
+                    chainId: currentChainId,
+                    balance: balanceInEth + ' ETH'
+                });
+
+                showStatus('✅ MetaMask connected successfully!', 'success');
+
+                // Warn if not on Sepolia
+                if (currentChainId !== 11155111) {
+                    showStatus('⚠️ Warning: You are not on Sepolia testnet. Please switch to Sepolia for testing.', 'warning');
+                }
+
+            } catch (error) {
+                console.error('Connection error:', error);
+                showStatus('❌ Error connecting to MetaMask: ' + error.message, 'error');
+            }
+        }
+
+        // =============================================================
+        // SIGNATURE CREATION
+        // =============================================================
+
+        async function signMessage() {
+            try {
+                if (!currentAccount) {
+                    showStatus('❌ Please connect MetaMask first!', 'error');
+                    return;
+                }
+
+                showStatus('🔄 Preparing message for signing...', 'info');
+
+                // Get form values
+                const transactionId = document.getElementById('transactionId').value;
+                const datasetHash = document.getElementById('datasetHash').value;
+                const sellerAddress = document.getElementById('sellerAddress').value;
+                const amount = document.getElementById('amount').value;
+                const nonce = document.getElementById('nonce').value;
+
+                // Validate inputs
+                if (!datasetHash || !sellerAddress || !amount) {
+                    showStatus('❌ Please fill in all required fields', 'error');
+                    return;
+                }
+
+                // Validate addresses
+                if (!ethers.utils.isAddress(sellerAddress)) {
+                    showStatus('❌ Invalid seller address format', 'error');
+                    return;
+                }
+
+                if (sellerAddress.toLowerCase() === currentAccount.toLowerCase()) {
+                    showStatus('❌ Buyer and seller cannot be the same address', 'error');
+                    return;
+                }
+
+                // Validate dataset hash format
+                if (!/^0x[0-9a-fA-F]{64}$/.test(datasetHash)) {
+                    showStatus('❌ Invalid dataset hash format. Must be 0x followed by 64 hex characters', 'error');
+                    return;
+                }
+
+                // Convert values to proper format
+                const transactionIdBytes32 = ethers.utils.formatBytes32String(transactionId.substring(0, 31));
+                const datasetHashBytes32 = datasetHash;
+                const amountInWei = ethers.utils.parseEther(amount);
+
+                // Create message hash (same as smart contract)
+                const messageHash = ethers.utils.solidityKeccak256(
+                    ['bytes32', 'bytes32', 'address', 'address', 'uint256', 'uint256'],
+                    [
+                        transactionIdBytes32,
+                        datasetHashBytes32,
+                        currentAccount,
+                        sellerAddress,
+                        amountInWei,
+                        nonce
+                    ]
+                );
+
+                showStatus('🔐 Please sign the message in MetaMask...', 'info');
+
+                // Sign the message (MetaMask popup will appear - FREE, no gas!)
+                const signature = await signer.signMessage(ethers.utils.arrayify(messageHash));
+
+                // Display results
+                document.getElementById('signatureOutput').value = signature;
+                document.getElementById('messageHashOutput').value = messageHash;
+                document.getElementById('signatureSection').classList.remove('hidden');
+
+                // Update debug info
+                updateDebugInfo({
+                    transactionId: transactionId,
+                    datasetHash: datasetHash,
+                    buyer: currentAccount,
+                    seller: sellerAddress,
+                    amount: amount + ' ETH',
+                    nonce: nonce,
+                    messageHash: messageHash,
+                    signature: signature,
+                    signatureLength: signature.length
+                });
+
+                showStatus('✅ Message signed successfully! Signature is ready to send to backend.', 'success');
+
+                // Log for debugging
+                console.log('=== SIGNATURE DATA ===');
+                console.log('Transaction ID:', transactionId);
+                console.log('Dataset Hash:', datasetHash);
+                console.log('Buyer:', currentAccount);
+                console.log('Seller:', sellerAddress);
+                console.log('Amount:', amount, 'ETH');
+                console.log('Nonce:', nonce);
+                console.log('Message Hash:', messageHash);
+                console.log('Signature:', signature);
+                console.log('=====================');
+
+            } catch (error) {
+                console.error('Signing error:', error);
+                if (error.code === 4001) {
+                    showStatus('❌ Signature rejected by user', 'error');
+                } else {
+                    showStatus('❌ Error signing message: ' + error.message, 'error');
+                }
+            }
+        }
+
+        // =============================================================
+        // RESET FUNCTION
+        // =============================================================
+
+        function resetForm() {
+            // Generate new transaction ID
+            document.getElementById('transactionId').value = generateUUID();
+
+            // Clear optional fields or generate new test values
+            document.getElementById('datasetHash').value = generateDatasetHash();
+            document.getElementById('sellerAddress').value = '';
+
+            // Hide signature section
+            document.getElementById('signatureSection').classList.add('hidden');
+
+            // Clear signatures
+            document.getElementById('signatureOutput').value = '';
+            document.getElementById('messageHashOutput').value = '';
+
+            showStatus('🔄 Form reset. Ready for new transaction.', 'info');
+        }
+
+        // =============================================================
+        // EVENT LISTENERS
+        // =============================================================
+
+        document.getElementById('connectButton').addEventListener('click', connectMetaMask);
+        document.getElementById('signButton').addEventListener('click', signMessage);
+        document.getElementById('resetButton').addEventListener('click', resetForm);
+
+        // Listen for account changes
+        if (window.ethereum) {
+            window.ethereum.on('accountsChanged', (accounts) => {
+                if (accounts.length === 0) {
+                    showStatus('⚠️ MetaMask disconnected', 'warning');
+                    location.reload();
+                } else {
+                    showStatus('🔄 Account changed, reconnecting...', 'info');
+                    location.reload();
+                }
+            });
+
+            window.ethereum.on('chainChanged', () => {
+                showStatus('🔄 Network changed, reloading...', 'info');
+                location.reload();
+            });
+        }
+
+        // =============================================================
+        // INITIALIZATION
+        // =============================================================
+
+        console.log('🚀 SOLIDUS MetaMask Testing Interface Loaded');
+        console.log('📝 Make sure you are on Sepolia testnet');
+        console.log('🦊 Click "Connect MetaMask" to begin');
+
+    </script>
+</body>
+</html>

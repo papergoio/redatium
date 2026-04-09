@@ -1,0 +1,215 @@
+/* Registration Page Layout — matches WalletConnect/Loading/Success pattern */
+.wallet-reg-page {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.wallet-reg-left {
+  flex: 0 0 auto;
+  max-width: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.reg-preview-image {
+  height: 100vh;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.wallet-reg-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: var(--spacing-4xl);
+  background: var(--secondary-background);
+}
+
+.reg-form {
+  width: 100%;
+  max-width: 600px;
+}
+
+/* Branding */
+.reg-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-2xl);
+}
+
+.reg-brand-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.reg-brand-name {
+  font-family: var(--font-family-primary);
+  font-weight: 700;
+  font-size: var(--font-size-3xl);
+  line-height: 100%;
+  letter-spacing: -0.03em;
+  color: var(--primary-color);
+}
+
+/* Heading Card */
+.reg-heading-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  margin-bottom: var(--spacing-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.reg-heading {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--primary-color);
+  margin: 0 0 var(--spacing-xs) 0;
+  text-align: center;
+}
+
+.reg-subtext {
+  font-size: var(--font-size-md);
+  color: var(--text-secondary);
+  margin: 0;
+  text-align: center;
+  line-height: var(--line-height-normal);
+}
+
+/* Actions Card */
+.reg-actions-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  box-shadow: var(--shadow-md);
+}
+
+/* Info Row */
+.reg-info-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--bg-success);
+  border: 1px solid var(--border-success);
+  border-radius: var(--radius-xl);
+  margin-bottom: var(--spacing-xl);
+}
+
+.reg-info-icon {
+  font-size: 28px;
+  color: var(--primary-color);
+  flex-shrink: 0;
+}
+
+.reg-info-title {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.reg-info-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin: 4px 0 0 0;
+}
+
+/* Register Button */
+.reg-btn {
+  width: 100%;
+  padding: var(--spacing-sm);
+  background: var(--primary-color);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-xl);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reg-btn:hover {
+  background: var(--primary-hover);
+}
+
+/* Modal (sending / waiting) */
+.reg-modal {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-3xl) var(--spacing-4xl);
+  box-shadow: var(--shadow-2xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-lg);
+  min-width: 320px;
+}
+
+.reg-dots {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+  justify-content: center;
+}
+
+.reg-dot {
+  width: 12px;
+  height: 12px;
+  background: var(--primary-color);
+  border-radius: var(--radius-full);
+  animation: regDotPulse 1.4s infinite ease-in-out;
+}
+
+.reg-dot:nth-child(1) { animation-delay: -0.32s; }
+.reg-dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes regDotPulse {
+  0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+  40% { transform: scale(1.2); opacity: 1; }
+}
+
+.reg-modal-text {
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  margin: 0;
+  text-align: center;
+  font-weight: var(--font-weight-medium);
+}
+
+.reg-modal-subtext {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin: 0;
+  text-align: center;
+}
+
+.reg-tx-hash {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  margin: 0;
+  font-family: monospace;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .wallet-reg-left { display: none; }
+  .wallet-reg-page { gap: 0; }
+  .wallet-reg-right { flex: 1; }
+}
+
+@media (max-width: 640px) {
+  .reg-form { padding: var(--spacing-xl) var(--spacing-lg); }
+  .reg-heading { font-size: var(--font-size-2xl); }
+  .reg-modal { padding: var(--spacing-xl) var(--spacing-2xl); min-width: 280px; }
+}

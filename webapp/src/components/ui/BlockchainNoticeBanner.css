@@ -1,0 +1,69 @@
+.blockchain-notice-banner {
+  background: linear-gradient(135deg, #3B23A6 0%, #5B3CC4 100%);
+  color: white;
+  padding: var(--spacing-md) var(--spacing-xl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  animation: slideDown 0.3s ease-out;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.blockchain-notice-content {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  flex: 1;
+}
+
+.blockchain-notice-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: white;
+}
+
+.blockchain-notice-text {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: white;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .blockchain-notice-banner {
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .blockchain-notice-content {
+    gap: var(--spacing-sm);
+  }
+
+  .blockchain-notice-text {
+    font-size: var(--font-size-xs);
+  }
+
+  .blockchain-notice-icon {
+    width: 16px;
+    height: 16px;
+  }
+}

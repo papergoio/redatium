@@ -1,0 +1,32 @@
+{
+  "name": "solidus-blockchain",
+  "version": "1.0.0",
+  "description": "SOLIDUS Data Marketplace - Blockchain Smart Contracts",
+  "main": "index.js",
+  "scripts": {
+    "test": "hardhat test",
+    "compile": "hardhat compile",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "verify": "hardhat run scripts/verify.js --network sepolia",
+    "node": "hardhat node",
+    "clean": "hardhat clean"
+  },
+  "keywords": [
+    "ethereum",
+    "smart-contracts",
+    "blockchain",
+    "meta-transactions",
+    "gasless"
+  ],
+  "author": "SOLIDUS Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "@nomiclabs/hardhat-etherscan": "^3.1.7",
+    "@openzeppelin/contracts": "^5.0.1",
+    "@playwright/test": "^1.56.1",
+    "dotenv": "^16.3.1",
+    "hardhat": "^2.19.4",
+    "playwright": "^1.56.1"
+  }
+}

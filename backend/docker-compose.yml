@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: redatium-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: SOLIDUS
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./Redatium.Api/Database/Scripts:/docker-entrypoint-initdb.d/scripts
+      - ./Redatium.Api/Database/Seeds:/docker-entrypoint-initdb.d/seeds
+    networks:
+      - redatium-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  redatium-network:
+    driver: bridge

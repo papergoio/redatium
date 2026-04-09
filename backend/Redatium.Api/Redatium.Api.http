@@ -1,0 +1,6 @@
+@Redatium.Api_HostAddress = http://localhost:5032
+
+GET {{Redatium.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

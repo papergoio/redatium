@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redatium Blockchain Storage</title>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .status-bar {
+            background: white;
+            border-radius: 10px;
+            padding: 15px 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .status-badge.connected {
+            background: #4ade80;
+            color: white;
+        }
+
+        .status-badge.disconnected {
+            background: #f87171;
+            color: white;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .data-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .data-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .data-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.1);
+        }
+
+        .data-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .data-meta {
+            font-size: 0.85em;
+            color: #6b7280;
+        }
+
+        .data-content {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .filter-bar {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6b7280;
+            font-weight: 600;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .tab.active {
+            color: #667eea;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .quick-json {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .link:hover {
+            text-decoration: underline;
+        }
+
+        .tx-hash {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔗 Redatium Blockchain Storage</h1>
+            <p>Store and retrieve JSON data permanently on Ethereum</p>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <span>Wallet:</span>
+                <span class="status-badge disconnected" id="walletStatus">Not Connected</span>
+            </div>
+            <div class="status-item">
+                <span>Network:</span>
+                <span id="networkStatus">-</span>
+            </div>
+            <div class="status-item">
+                <span>Contract:</span>
+                <span id="contractStatus">-</span>
+            </div>
+            <button class="btn btn-primary" id="connectWallet">Connect Wallet</button>
+            <button class="btn btn-secondary" onclick="testMetaMask()" style="display: none;" id="testBtn">Test MetaMask</button>
+        </div>
+
+        <!-- Alerts -->
+        <div id="alertSuccess" class="alert alert-success"></div>
+        <div id="alertError" class="alert alert-error"></div>
+        <div id="alertWarning" class="alert alert-warning"></div>
+        <div id="alertInfo" class="alert alert-info"></div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Store Data Card -->
+            <div class="card">
+                <h2>📝 Store Data</h2>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('simple')">Simple</button>
+                    <button class="tab" onclick="switchTab('json')">JSON</button>
+                </div>
+
+                <!-- Simple Form -->
+                <div id="simpleForm" class="tab-content active">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="simpleTitle" placeholder="Enter title">
+                    </div>
+                    <div class="form-group">
+                        <label>Content</label>
+                        <textarea id="simpleContent" placeholder="Enter content"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="addTimestamp" checked> Add timestamp
+                        </label>
+                    </div>
+                    <button class="btn btn-primary" onclick="storeSimpleData()">
+                        💾 Store Data
+                    </button>
+                </div>
+
+                <!-- JSON Form -->
+                <div id="jsonForm" class="tab-content">
+                    <div class="form-group">
+                        <label>JSON Data</label>
+                        <textarea id="jsonData" placeholder='{"key": "value", "number": 123}'></textarea>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" onclick="validateJSON()">Validate JSON</button>
+                        <button class="btn btn-primary" onclick="storeJSONData()">💾 Store Data</button>
+                    </div>
+                </div>
+
+                <!-- Cost Estimate -->
+                <div id="costEstimate" style="margin-top: 20px; padding: 15px; background: #f9fafb; border-radius: 8px; display: none;">
+                    <h3 style="margin-bottom: 10px;">💰 Estimated Cost</h3>
+                    <p><strong>Data Size:</strong> <span id="estSize">-</span></p>
+                    <p><strong>Gas Estimate:</strong> <span id="estGas">-</span></p>
+                    <p><strong>Cost:</strong> <span id="estCost">-</span> ETH</p>
+                </div>
+            </div>
+
+            <!-- Statistics Card -->
+            <div class="card">
+                <h2>📊 Statistics</h2>
+                <div class="loading" id="statsLoading">
+                    <div class="spinner"></div>
+                    <p>Loading statistics...</p>
+                </div>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Total Entries</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statSenders">0</div>
+                        <div class="stat-label">Unique Senders</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statSize">0</div>
+                        <div class="stat-label">Avg Size (KB)</div>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="loadStatistics()" style="margin-top: 20px; width: 100%;">
+                    🔄 Refresh Stats
+                </button>
+            </div>
+        </div>
+
+        <!-- View Data Card -->
+        <div class="card">
+            <h2>📖 View Data</h2>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end;">
+                    <div class="form-group" style="margin: 0;">
+                        <label>Filter by Sender</label>
+                        <input type="text" id="filterSender" placeholder="0x...">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label>Limit Results</label>
+                        <select id="limitResults">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="">All</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="loadAllData()">🔍 Load Data</button>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div class="loading" id="dataLoading">
+                <div class="spinner"></div>
+                <p>Loading data from blockchain...</p>
+            </div>
+
+            <!-- Data List -->
+            <div class="data-list" id="dataList">
+                <p style="text-align: center; color: #6b7280; padding: 40px;">
+                    Click "Load Data" to fetch entries from blockchain
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Contract Configuration
+        const CONTRACT_ADDRESS = ''; // Will be set from .env or user input
+        const CONTRACT_ABI = [
+            {
+                "inputs": [],
+                "stateMutability": "nonpayable",
+                "type": "constructor"
+            },
+            {
+                "anonymous": false,
+                "inputs": [
+                    {"indexed": true, "internalType": "address", "name": "sender", "type": "address"},
+                    {"indexed": true, "internalType": "uint256", "name": "timestamp", "type": "uint256"},
+                    {"indexed": false, "internalType": "string", "name": "dataType", "type": "string"},
+                    {"indexed": false, "internalType": "string", "name": "jsonData", "type": "string"}
+                ],
+                "name": "RedatiumStored",
+                "type": "event"
+            },
+            {
+                "inputs": [],
+                "name": "getEventCount",
+                "outputs": [{"internalType": "uint256", "name": "", "type": "uint256"}],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [{"internalType": "string", "name": "jsonData", "type": "string"}],
+                "name": "storeRedatium",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            }
+        ];
+
+        // Global variables
+        let provider = null;
+        let signer = null;
+        let contract = null;
+        let userAddress = null;
+        let contractAddress = CONTRACT_ADDRESS;
+
+        // Initialize on load
+        window.addEventListener('load', async () => {
+            // Wait a bit for MetaMask to inject
+            setTimeout(async () => {
+                await promptForContractAddress();
+                checkWalletConnection();
+                checkMetaMaskInstalled();
+            }, 500);
+        });
+
+        // Check if MetaMask is installed
+        function checkMetaMaskInstalled() {
+            if (typeof window.ethereum !== 'undefined') {
+                console.log('✅ MetaMask detected!');
+                console.log('Ethereum object:', window.ethereum);
+                document.getElementById('testBtn').style.display = 'inline-flex';
+            } else {
+                console.log('❌ MetaMask not detected');
+                console.log('Window.ethereum:', window.ethereum);
+                showAlert('warning', 'MetaMask not detected. Please make sure MetaMask is installed and enabled.');
+            }
+        }
+
+        // Test MetaMask function for debugging
+        function testMetaMask() {
+            console.log('=== MetaMask Test ===');
+            console.log('window.ethereum exists:', typeof window.ethereum !== 'undefined');
+            console.log('window.ethereum:', window.ethereum);
+            console.log('Is MetaMask:', window.ethereum?.isMetaMask);
+
+            if (typeof window.ethereum !== 'undefined') {
+                showAlert('success', '✅ MetaMask is detected and working!');
+            } else {
+                showAlert('error', '❌ MetaMask is NOT detected. Check browser console for details.');
+            }
+        }
+
+        // Prompt for contract address if not set
+        async function promptForContractAddress() {
+            if (!contractAddress) {
+                const storedAddress = localStorage.getItem('redatiumContractAddress');
+                if (storedAddress) {
+                    contractAddress = storedAddress;
+                } else {
+                    const address = prompt('Enter RedatiumRegistry Contract Address:');
+                    if (address && ethers.utils.isAddress(address)) {
+                        contractAddress = address;
+                        localStorage.setItem('redatiumContractAddress', address);
+                    } else {
+                        showAlert('error', 'Invalid contract address. Please refresh and try again.');
+                        return;
+                    }
+                }
+            }
+            document.getElementById('contractStatus').textContent = contractAddress.slice(0, 6) + '...' + contractAddress.slice(-4);
+        }
+
+        // Check if wallet is already connected
+        async function checkWalletConnection() {
+            if (typeof window.ethereum !== 'undefined') {
+                try {
+                    const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                    if (accounts.length > 0) {
+                        await connectWallet();
+                    }
+                } catch (error) {
+                    console.error('Error checking wallet connection:', error);
+                }
+            }
+        }
+
+        // Connect wallet
+        document.getElementById('connectWallet').addEventListener('click', connectWallet);
+
+        async function connectWallet() {
+            if (typeof window.ethereum === 'undefined') {
+                showAlert('error', 'MetaMask not detected! Please install MetaMask.');
+                return;
+            }
+
+            try {
+                // Request account access
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                userAddress = accounts[0];
+
+                // Create provider and signer
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                signer = provider.getSigner();
+
+                // Create contract instance
+                contract = new ethers.Contract(contractAddress, CONTRACT_ABI, signer);
+
+                // Get network info
+                const network = await provider.getNetwork();
+
+                // Update UI
+                document.getElementById('walletStatus').textContent = userAddress.slice(0, 6) + '...' + userAddress.slice(-4);
+                document.getElementById('walletStatus').classList.remove('disconnected');
+                document.getElementById('walletStatus').classList.add('connected');
+                document.getElementById('networkStatus').textContent = network.name;
+                document.getElementById('connectWallet').textContent = 'Connected';
+                document.getElementById('connectWallet').disabled = true;
+
+                showAlert('success', 'Wallet connected successfully!');
+
+                // Load initial statistics
+                loadStatistics();
+
+            } catch (error) {
+                console.error('Error connecting wallet:', error);
+                showAlert('error', 'Failed to connect wallet: ' + error.message);
+            }
+        }
+
+        // Switch tabs
+        function switchTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            if (tab === 'simple') {
+                document.getElementById('simpleForm').classList.add('active');
+            } else {
+                document.getElementById('jsonForm').classList.add('active');
+            }
+        }
+
+        // Store simple data
+        async function storeSimpleData() {
+            if (!contract) {
+                showAlert('error', 'Please connect your wallet first');
+                return;
+            }
+
+            const title = document.getElementById('simpleTitle').value;
+            const content = document.getElementById('simpleContent').value;
+            const addTimestamp = document.getElementById('addTimestamp').checked;
+
+            if (!title || !content) {
+                showAlert('warning', 'Please fill in both title and content');
+                return;
+            }
+
+            const data = {
+                title: title,
+                content: content
+            };
+
+            if (addTimestamp) {
+                data.timestamp = Date.now();
+            }
+
+            await storeData(data);
+        }
+
+        // Validate JSON
+        function validateJSON() {
+            const jsonText = document.getElementById('jsonData').value;
+            try {
+                JSON.parse(jsonText);
+                showAlert('success', 'Valid JSON! ✓');
+            } catch (error) {
+                showAlert('error', 'Invalid JSON: ' + error.message);
+            }
+        }
+
+        // Store JSON data
+        async function storeJSONData() {
+            if (!contract) {
+                showAlert('error', 'Please connect your wallet first');
+                return;
+            }
+
+            const jsonText = document.getElementById('jsonData').value;
+
+            if (!jsonText) {
+                showAlert('warning', 'Please enter JSON data');
+                return;
+            }
+
+            try {
+                const data = JSON.parse(jsonText);
+                await storeData(data);
+            } catch (error) {
+                showAlert('error', 'Invalid JSON: ' + error.message);
+            }
+        }
+
+        // Store data on blockchain
+        async function storeData(data) {
+            try {
+                const jsonString = JSON.stringify(data);
+                const sizeKB = (jsonString.length / 1024).toFixed(2);
+
+                showAlert('info', `Storing ${sizeKB} KB of data... Please confirm transaction in MetaMask.`);
+
+                // Send transaction
+                const tx = await contract.storeRedatium(jsonString);
+                showAlert('info', `Transaction sent! Hash: ${tx.hash}. Waiting for confirmation...`);
+
+                // Wait for confirmation
+                const receipt = await tx.wait();
+
+                showAlert('success', `✅ Data stored successfully! Block: ${receipt.blockNumber}, Gas used: ${receipt.gasUsed.toString()}`);
+
+                // Clear form
+                document.getElementById('simpleTitle').value = '';
+                document.getElementById('simpleContent').value = '';
+                document.getElementById('jsonData').value = '';
+
+                // Refresh statistics
+                setTimeout(() => loadStatistics(), 2000);
+
+            } catch (error) {
+                console.error('Error storing data:', error);
+                showAlert('error', 'Failed to store data: ' + (error.message || error.toString()));
+            }
+        }
+
+        // Load all data
+        async function loadAllData() {
+            if (!contract) {
+                showAlert('error', 'Please connect your wallet first');
+                return;
+            }
+
+            const filterSender = document.getElementById('filterSender').value;
+            const limit = document.getElementById('limitResults').value;
+
+            document.getElementById('dataLoading').classList.add('show');
+            document.getElementById('dataList').innerHTML = '';
+
+            try {
+                // Build filter
+                let filter = contract.filters.RedatiumStored();
+                if (filterSender && ethers.utils.isAddress(filterSender)) {
+                    filter = contract.filters.RedatiumStored(filterSender);
+                }
+
+                // Query events
+                const events = await contract.queryFilter(filter, 0, 'latest');
+
+                document.getElementById('dataLoading').classList.remove('show');
+
+                if (events.length === 0) {
+                    document.getElementById('dataList').innerHTML = '<p style="text-align: center; color: #6b7280; padding: 40px;">No data found</p>';
+                    return;
+                }
+
+                // Apply limit
+                const limitNum = limit ? parseInt(limit) : events.length;
+                const limitedEvents = events.slice(-limitNum).reverse();
+
+                // Display events
+                const dataList = document.getElementById('dataList');
+                dataList.innerHTML = '';
+
+                for (const event of limitedEvents) {
+                    const item = createDataItem(event);
+                    dataList.appendChild(item);
+                }
+
+                showAlert('success', `Loaded ${limitedEvents.length} entries`);
+
+            } catch (error) {
+                document.getElementById('dataLoading').classList.remove('show');
+                console.error('Error loading data:', error);
+                showAlert('error', 'Failed to load data: ' + error.message);
+            }
+        }
+
+        // Create data item element
+        function createDataItem(event) {
+            const div = document.createElement('div');
+            div.className = 'data-item';
+
+            const sender = event.args.sender;
+            const timestamp = event.args.timestamp.toNumber();
+            const jsonData = event.args.jsonData;
+
+            let parsedData;
+            try {
+                parsedData = JSON.parse(jsonData);
+            } catch (e) {
+                parsedData = { _raw: jsonData };
+            }
+
+            div.innerHTML = `
+                <div class="data-header">
+                    <div>
+                        <strong>From:</strong> ${sender.slice(0, 10)}...${sender.slice(-8)}
+                    </div>
+                    <div class="data-meta">
+                        ${new Date(timestamp * 1000).toLocaleString()}
+                    </div>
+                </div>
+                <div class="data-header">
+                    <div class="data-meta">
+                        Block: ${event.blockNumber}
+                    </div>
+                    <div class="data-meta tx-hash">
+                        TX: ${event.transactionHash.slice(0, 10)}...${event.transactionHash.slice(-8)}
+                    </div>
+                </div>
+                <div class="data-content">
+                    <pre>${JSON.stringify(parsedData, null, 2)}</pre>
+                </div>
+            `;
+
+            return div;
+        }
+
+        // Load statistics
+        async function loadStatistics() {
+            if (!contract) {
+                return;
+            }
+
+            document.getElementById('statsLoading').classList.add('show');
+            document.getElementById('statsGrid').style.display = 'none';
+
+            try {
+                // Get total count
+                const totalCount = await contract.getEventCount();
+
+                // Get all events for analysis
+                const events = await contract.queryFilter(contract.filters.RedatiumStored(), 0, 'latest');
+
+                // Calculate unique senders
+                const uniqueSenders = new Set(events.map(e => e.args.sender)).size;
+
+                // Calculate average size
+                let totalSize = 0;
+                events.forEach(event => {
+                    totalSize += event.args.jsonData.length;
+                });
+                const avgSize = events.length > 0 ? (totalSize / events.length / 1024).toFixed(2) : 0;
+
+                // Update UI
+                document.getElementById('statTotal').textContent = totalCount.toString();
+                document.getElementById('statSenders').textContent = uniqueSenders;
+                document.getElementById('statSize').textContent = avgSize;
+
+                document.getElementById('statsLoading').classList.remove('show');
+                document.getElementById('statsGrid').style.display = 'grid';
+
+            } catch (error) {
+                document.getElementById('statsLoading').classList.remove('show');
+                console.error('Error loading statistics:', error);
+                showAlert('error', 'Failed to load statistics: ' + error.message);
+            }
+        }
+
+        // Show alert
+        function showAlert(type, message) {
+            const alertTypes = ['success', 'error', 'warning', 'info'];
+
+            // Hide all alerts
+            alertTypes.forEach(t => {
+                const el = document.getElementById('alert' + t.charAt(0).toUpperCase() + t.slice(1));
+                el.classList.remove('show');
+            });
+
+            // Show the requested alert
+            const alertEl = document.getElementById('alert' + type.charAt(0).toUpperCase() + type.slice(1));
+            alertEl.textContent = message;
+            alertEl.classList.add('show');
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                alertEl.classList.remove('show');
+            }, 5000);
+        }
+
+        // Listen for account changes
+        if (typeof window.ethereum !== 'undefined') {
+            window.ethereum.on('accountsChanged', (accounts) => {
+                if (accounts.length === 0) {
+                    location.reload();
+                } else {
+                    connectWallet();
+                }
+            });
+
+            window.ethereum.on('chainChanged', () => {
+                location.reload();
+            });
+        }
+    </script>
+</body>
+</html>
